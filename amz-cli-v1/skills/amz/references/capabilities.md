@@ -1,13 +1,13 @@
 # amz-cli 能力全索引
 
-> 本文件由 `scripts/gen_capabilities.py` 自动生成，勿手改。生成时间：2026-11-26 19:53 UTC，共 **109** 个能力。
+> 本文件由 `scripts/gen_capabilities.py` 自动生成，勿手改。生成时间：2026-11-28 19:52 UTC，共 **110** 个能力。
 
 每个能力一行：ID + 用途 + 必填参数 + 前置依赖（`requires`）。
 Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试，Calc 和 Analysis 不公开。
 需要完整可选参数与字段说明时，跑 `amz capabilities --id <id>`。
 原有能力的正式入口与兼容名称见 [调用映射](routes.md)；同一任务不要重复调用兼容入口。
 
-## 推荐入口：实体（entity）（87 个）
+## 推荐入口：实体（entity）（88 个）
 
 - `entity.keyword.aba_series` — 获取关键词 ABA 周排名序列（需 csv_path 指向 ABA CSV 文件） — lazy 按需填充 + TTL 回填（aba_file） 必填: `term`
 - `entity.keyword.cluster` — 对显式候选或已有 related_keywords 做意图聚类，当前词作为主词 — lazy 按需填充 + TTL 回填（analysis.cluster.keywords） 必填: `term`
@@ -24,18 +24,19 @@ Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试
 - `entity.market.cosmo_merge` — Merge prepared Product COSMO into exact term and location counts without semantic grouping — Entity prepares required evidence; task result is not cached 必填: `term`
 - `entity.market.demand` — Prepare real Google, Amazon year-over-year, and market sample evidence — Entity prepares required evidence; task result is not cached 必填: `term`, `google_evidence`
 - `entity.market.discover_dimensions` — Prepare one sample and its primary price dimension before other dimensions — Entity prepares required evidence; task result is not cached 必填: `term`, `keywords`
-- `entity.market.gap` — Find common gaps only after three Products supply actual review evidence — Entity prepares required evidence; task result is not cached 必填: `term`
+- `entity.market.gap` — 市场共同缺口：至少 3 个有有效评论的商品；未传 sample_refs 时自动选样，按当前主流类和正在上升类各取 3–8 个商品分别分析，顶层为第一个成功组（显式 sample_refs 最多 20 个） — Entity prepares required evidence; task result is not cached 必填: `term`
 - `entity.market.opportunity` — 市场机会/缺口分析（gap + 微改造提案 + 机会分，委托 calc.market.opportunity） — lazy 按需填充 + TTL 回填（calc.market.opportunity） 必填: `term` 依赖: `entity.market.stats`
 - `entity.market.primary_pricing_dimension` — Prepare Product prices and Keyword clusters before choosing a price dimension — Entity prepares required evidence; task result is not cached 必填: `term`, `keywords`
 - `entity.market.product_refs` — Fetch the market sample and save only Product references on this Market — lazy 按需填充 + TTL 回填（/competing-lookup） 必填: `term`
 - `entity.market.products` — Return the legacy competitor rows projected from locally stored Products — lazy 按需填充 + TTL 回填（entity.product） 必填: `term` 依赖: `entity.market.product_refs`
 - `entity.market.profile` — 8 维市场画像（综合评分，委托 calc.market.calculate_profile） — lazy 按需填充 + TTL 回填（calc.market.profile） 必填: `term` 依赖: `entity.market.stats`
-- `entity.market.proposals` — Prepare VOC, gaps, and strengths for one sample before proposing changes — Entity prepares required evidence; task result is not cached 必填: `term`
+- `entity.market.proposals` — 产品改进提案：同一批样本的缺口与成功因子生成改进提案；未传 sample_refs 时自动选样并按主流/上升两组分别生成，顶层为第一个成功组（显式 sample_refs 最多 20 个） — Entity prepares required evidence; task result is not cached 必填: `term`
+- `entity.market.select_competitors` — 代表竞品选样：复用方案演进分类（本体/配件/离题、主维度类别、已验证新品），按方案头部、已验证新品、高销低分、次新起量、高价标杆选出约 16 个商品（上限 20），附理由、递补名单、Listing 对照和主流/上升两组；成功因子、缺口、提案未传 sample_refs 时自动使用 — Entity prepares required evidence; task result is not cached 必填: `term`
 - `entity.market.solution_directions` — 创新方向证据卡：按父体合并商品线，模型只给标题打方案标签，程序用已验证新品、官方销量标记、新老份额变化和跟进起量给方向定 A/B/C，并为 A/B 卡写解释 — Entity prepares required evidence; task result is not cached 必填: `term`
 - `entity.market.solution_evolution` — 市场创新方向：用亚马逊前台筛选和模型补充维度给商品分类（标题+主图），程序算每类份额、同批老品走势、新品起量并定阶段与证据等级，再结合常识判断哪类在替代哪类、为什么更好 — Entity prepares required evidence; task result is not cached 必填: `term`
 - `entity.market.solution_outlook` — 创新解决方案研判：合并亚马逊与淘宝样本按方案归类，用已验证新品、销量、评分和趋势判断下一代主流候选 — Entity prepares required evidence; task result is not cached 必填: `term`
 - `entity.market.stats` — 计算市场画像统计（价格带/评分/上架时间/垄断度/卖家结构） — lazy 按需填充 + TTL 回填（calc.market.stats） 必填: `term` 依赖: `entity.market.products`
-- `entity.market.success_factors` — Fetch and verify at least three reviewed Products, then compare strengths — Entity prepares required evidence; task result is not cached 必填: `term`
+- `entity.market.success_factors` — 市场成功因子：至少 3 个有有效评论与 VOC 的商品；未传 sample_refs 时自动选样，只用方案头部、已验证新品和次新起量（显式 sample_refs 最多 20 个） — Entity prepares required evidence; task result is not cached 必填: `term`
 - `entity.market.summary` — 按解决方案分类竞品样本，概述人群、场景并保留 ASIN — lazy 按需填充 + TTL 回填（analysis.market.classify） 必填: `term` 依赖: `entity.market.products`
 - `entity.market.tacos` — 关键词 TACOS 估算及 3/6/12 月利润分组（不含采购成本，不是净利润） — Entity prepares required evidence; task result is not cached 必填: `term`
 - `entity.market.timing` — Use real dated trends and explicit launch context; never infer from a word alone — Entity prepares required evidence; task result is not cached 必填: `term`, `current_date`, `preparation_months`
@@ -47,7 +48,7 @@ Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试
 - `entity.product.cosmo` — Extract COSMO from Listing text and optional product/A+ image text — lazy 按需填充 + TTL 回填（analysis.cosmo.extract） 必填: `asin` 依赖: `entity.product.product_details`
 - `entity.product.cosmo_classify` — Rank a Market's prepared COSMO groups for this target Product — Entity prepares required evidence; task result is not cached 必填: `asin`, `market_ref`
 - `entity.product.fba_fee` — Calculate FBA fees using this Product's price, package weight and dimensions — Entity prepares required evidence; task result is not cached 必填: `asin`
-- `entity.product.finance` — 计算利润（毛利率 M1/M2、采购毛利、FBA 费、资金效率 ROI） — lazy 按需填充 + TTL 回填（data.fx.rate + calc.fba.margin + calc.finance.return-on-capital） 必填: `asin` 依赖: `entity.product.core`
+- `entity.product.finance` — 计算利润（毛利率 M1/M2、采购毛利、FBA 费、资金效率 ROI），金额为站点币种 — lazy 按需填充 + TTL 回填（data.fx.rate + calc.fba.margin + calc.finance.return-on-capital） 必填: `asin` 依赖: `entity.product.core`
 - `entity.product.innovation` — Compatibility projection of the canonical copyability result — lazy 按需填充 + TTL 回填（analysis.innovation.copyability） 必填: `asin` 依赖: `entity.product.copyability`
 - `entity.product.keyword_gap` — Check keyword coverage in this Product's current Listing — Entity prepares required evidence; task result is not cached 必填: `asin`, `keywords`
 - `entity.product.keyword_relevance` — Judge explicit keywords against this Product's prepared facts — Entity prepares required evidence; task result is not cached 必填: `asin`, `keywords`
@@ -106,7 +107,7 @@ Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试
 
 ## 底层数据获取（data）（18 个）
 
-- `ads.keyword-funnel` — SIF 关键词流量漏斗 + 广告成本（搜索量/点击/订单/CPC/CPA/ACOS） 必填: `keywords`
+- `ads.keyword-funnel` — SIF 关键词流量漏斗 + 广告成本（搜索量/点击/订单/CPC/CPA/ACOS）；marketplace 支持 US/UK/DE/FR/IT/ES/JP/CA/AU/MX/BR/AE/SA，默认 US 必填: `keywords`
 - `category.search` — 关键词或类目名搜索 Amazon 类目
 - `category.tree` — 获取 Amazon 类目树 必填: `type_`
 - `data.fx.rate` — 最新日参考汇率（含报价日期与来源，非盘中成交价）
@@ -116,11 +117,11 @@ Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试
 - `keyword.trends` — 关键词趋势时间序列 必填: `keyword`
 - `market.competitors` — 竞品查询：按关键词或 ASIN 拉竞品列表（支持多 ASIN + 分页）
 - `market.snapshot` — 关键词商品市场快照：返回竞品样本，聚合计算由 Entity/Calc 完成 必填: `keyword`
-- `product.get` — 通过 ASIN 获取商品详情（慢端点，首次调用需等 10-30s） 必填: `asin`
+- `product.get` — 通过 ASIN 获取商品详情（慢端点，首次调用需等 10-30s）；marketplace 支持 15 个亚马逊站点，默认 US 必填: `asin`
 - `product.nr-page` — 解析 Amazon New Releases 榜单页 必填: `url`
-- `product.refinements` — 获取关键词搜索的筛选维度 必填: `keyword`
-- `product.reviews` — 获取 ASIN 评论列表。支持 mode (low/mid/high 每星 20/50/100 条) 或手动 star_filter/max_pages 必填: `asin`
-- `product.rufus` — 获取 ASIN 的 Rufus AI 问答 必填: `asin`
-- `product.search` — Amazon 关键词搜索 必填: `keyword`
+- `product.refinements` — 获取关键词搜索的筛选维度（仅美国站） 必填: `keyword`
+- `product.reviews` — 获取 ASIN 评论列表。支持 mode (low/mid/high 每星 20/50/100 条) 或手动 star_filter/max_pages；marketplace 支持 15 个亚马逊站点，默认 US 必填: `asin`
+- `product.rufus` — 获取 ASIN 的 Rufus AI 问答（仅美国站） 必填: `asin`
+- `product.search` — Amazon 关键词搜索；marketplace 支持 15 个亚马逊站点，默认 US 必填: `keyword`
 - `search.web` — 火山通用 web 搜索 必填: `query`
 - `supply.search-1688` — 通过图片 URL 搜索 1688 供应商（Top50 相似度排序） 必填: `asin`, `image_url`

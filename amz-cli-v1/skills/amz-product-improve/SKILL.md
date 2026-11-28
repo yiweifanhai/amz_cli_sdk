@@ -15,13 +15,14 @@ metadata:
 
 ## 输入
 
-- `asin_list`：必填，建议 3-20 个同一细分市场、相近价格带的 ASIN。
-- `niche`：建议提供，用于报告标题和判断 ASIN 是否同类。
+- `asin_list`：可选，3-20 个同一细分市场、相近价格带的 ASIN（超过 20 个会被拒绝）。
+- `niche` / 关键词：只给关键词时必填，用于自动选样和报告标题。
 - 用户约束：可选，如目标成本、不能改模、目标人群或材料限制。
 
-只有关键词时，先用 `entity.market.summary` 取得已有的方案分类，再用 `entity.keyword.products`
-读取候选数值信息，筛掉用途、价格带或产品形态不一致的项。
-不要因为搜索结果相邻就把不同细分市场合并。
+只有关键词时，先调用 `entity.market.select_competitors` 选代表竞品，**把入选清单（ASIN、方案类别、
+入选角色、理由）和“当前主流/正在上升”分组先展示给用户**，再调用不带 `sample_refs` 的
+`entity.market.proposals`，由 Market 按同一选样规则分组分析。不要自己从搜索结果里挑商品，
+也不要把全部搜索样本交给市场分析。评论不足 30 的已验证新品只在 `listing_only` 里做形态对照。
 
 正式入口和兼容名称见相对本 Skill 目录的 `../amz/references/routes.md`。
 
@@ -46,6 +47,8 @@ Entity 已处理依赖、TTL 和写回。
 
 ```bash
 amz python "<本 Skill 安装目录>/scripts/run.py" <ASIN1> <ASIN2> <ASIN3> --term "<市场关键词>"
+# 只有关键词：自动选样，输出 selection 清单后按方案分组生成提案
+amz python "<本 Skill 安装目录>/scripts/run.py" --term "<市场关键词>"
 ```
 
 脚本只调用公开 registry 能力，不含取数、分析提示词或缓存实现。结果较大时可用 `--out FILE`。
@@ -53,7 +56,7 @@ amz python "<本 Skill 安装目录>/scripts/run.py" <ASIN1> <ASIN2> <ASIN3> --t
 
 ## 市场聚合
 
-调用 `entity.market.proposals`，提供 term、marketplace 和明确的 sample_refs。Market 自动补齐 Product 评论/VOC，检查至少 3 个商品有真实评论与有效痛点，再生成本次缺口、成功因子和提案。结果包含 success_factors、market_gap 与 evidence，直接复用，不再重复调用分析。
+调用 `entity.market.proposals`，提供 term、marketplace 和明确的 sample_refs（只有关键词时不传，由 Market 自动选样并按“当前主流/正在上升”分组；顶层是第一个成功组，`groups` 里是每组结果或跳过原因，报告需分组呈现）。Market 自动补齐 Product 评论/VOC，检查至少 3 个商品有真实评论与有效痛点，再生成本次缺口、成功因子和提案。结果包含 success_factors、market_gap 与 evidence，直接复用，不再重复调用分析。
 
 只需要中间结论时，可单独调用 `entity.market.success_factors` 或 `entity.market.gap`。这些均由 Entity 检查证据；不手工拼装 strengths/weaknesses 字典，不直接调用 Analysis。
 如果弱点证据太少，先检查 `satisfaction_context`。高满意度商品的少量差评不能被放大成市场共性。

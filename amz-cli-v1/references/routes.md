@@ -19,7 +19,8 @@ Skill 只通过 Entity 或已注册 Composite 调用计算和分析业务。`cal
 | （旧版，待删除；新需求用 `entity.market.solution_evolution`）方向证据卡、aba_platform 批量兼容 | `entity.market.solution_directions` | 提供美国站 `term`，可选 `pages`、`taobao_term`（默认不查淘宝）、`explain`（默认为 A/B 卡写解释）。按父体合并商品线；已验证新品 = 上架 ≤6 个月、月销 >200 件、月销额 >$5000 且无疑似老链接信号。模型只按标题打方案标签（结构/人群/场景/配置，以及新方案/简化降配/加量套装/节日季节），不看销量；程序给方向定 A/B/C：A 需 ≥2 条已验证新品线、≥1 条亚马逊前台'过去一个月 200+'标记、新品中份额比老品高 ≥10 个点。默认形态、当前主流和节日方向不出卡，简化/加量单列。没有已验证新品线的市场不出卡 |
 | COSMO 精确术语合并 | `entity.market.cosmo_merge` | 可传 `sample_refs` / `pages`；准备各 Product.cosmo 后保留 `terms/groups` 和位置计数，不做语义模型分组 |
 | COSMO 按阈值和目标商品同义聚合 | `entity.market.cosmo_aggregate` | `min_count`、`model`，可传 `target_product_ref` 准备真实目标上下文；保留原 TermGroup 结果 |
-| 市场成功因子、缺口、改造提案 | `entity.market.success_factors` / `gap` / `proposals` | term + marketplace，可指定 `sample_refs`；至少 3 个有有效评论证据的商品，proposals 自动生成并返回本次成功因子与缺口 |
+| 选代表竞品、该分析哪几个商品、竞品样本怎么挑 | `entity.market.select_competitors` | 美国站 `term`，可选 `pages`、`limit`（默认 16，3–20）。复用 `solution_evolution` 的分类（不跑替代判断，同输入模型请求走缓存）：只留本体、同父体合并、同品牌 ≤2；方案头部（主维度每类月销前 3，份额 <5% 的类跳过，≤12）、已验证新品（评论 ≥30，≤3；不足 30 的最多 2 个只做 Listing 对照）、高销低分（月销 ≥300、评论 ≥100、评分 ≤4.3，≤4）、次新起量（上架 6–18 月、评论 ≥50、近 3 月上升，≤4）、高价标杆（入选样本无 ≥P75 商品时补 1 个评分 ≥4.3 的）。每个入选附理由；另给递补名单和“当前主流/正在上升”两组 |
+| 市场成功因子、缺口、改造提案 | `entity.market.success_factors` / `gap` / `proposals` | term + marketplace。**不传 `sample_refs` 时自动选样**（不再全量）：成功因子只用方案头部+已验证新品+次新起量；缺口与提案按“当前主流/正在上升”两组各 3–8 个商品分别分析，不足 3 个有效样本的组跳过并说明，顶层为第一个成功组、`groups` 列全部组，`evidence.selection` 写明规则、角色覆盖与剔除数；VOC 失败按同角色递补。显式 `sample_refs` 最多 20 个；至少 3 个有有效评论证据的商品 |
 | 市场时机 | `entity.market.timing` | 显式 `current_date`、`preparation_months`；自动补 Keyword 趋势，缺真实趋势就停止 |
 | TACOS、关键词市场广告后利润 | `entity.market.tacos` | term + pages；自动读取 SIF ACOS 与 Product 反查词，输出 3/6/12 月累进/互斥分组。属于估算，不含采购成本；缺广告数据不填零 |
 | 需求计算 | `entity.market.demand` | 带来源、观察日期和三年区间的 `google_evidence`；Entity 自动补 Amazon 月度同比和市场收入样本，或检查显式 `amazon_evidence` / `market_evidence`，缺必需证据就停止 |
@@ -27,6 +28,15 @@ Skill 只通过 Entity 或已注册 Composite 调用计算和分析业务。`cal
 | 淘宝市场分类 | `entity.taobao_market.summary` | 淘宝 term，不混用 Amazon 商品身份 |
 
 以上短名称均在该行前缀之下。参数结构以 `amz capabilities --id <完整 ID>` 为准。
+
+## 站点范围
+
+- 卖家精灵数据支持 US、JP、UK、DE、FR、IT、ES、CA、IN、MX、BR、AU、AE（GB 即 UK）：市场样本与 stats/profile/opportunity/summary、关键词指标/趋势/扩展、ASIN 反查与主力词、竞品。非美国站价格是当地币种。
+- 利润（finance、margin、return_on_capital）支持上述全部站点：金额为当地币种，先扣售价内含税（BR 须传 vat_rate），非美国站 FBA 费用卖家精灵竞品数据自带值；fba_fee 查表任务只支持 US。
+- 商品详情、评论、商品与市场 COSMO、VOC、成功因子/缺口/提案（含自动选样）、定价维度、创新度、方案演进/方向/前景支持上述全部站点（另有 NL、SE 可直取详情评论，但无卖家精灵样本）；非美国站营收门槛按当日汇率把 5000 美元折成当地币，方案前景在非英语站须传中文 taobao_term。
+- Listing 改写/插词/分段改写/分配与 Listing 审查按站点语言工作（德、法、意、西、葡、日、荷、瑞及英语站）。
+- TACOS 支持 US、UK、DE、FR、IT、ES、JP、CA、AU、MX、BR、AE（SIF 无 IN）；金额为当地币种并扣内含税。
+- Rufus、前台筛选、新品榜与类目树只支持 US（服务端限制）。不支持的站点直接返回 ERROR_PARAM，不要改用 US 代替。
 
 ## 引用与明确样本
 
