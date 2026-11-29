@@ -20,6 +20,8 @@ Skill 只通过 Entity 或已注册 Composite 调用计算和分析业务。`cal
 | COSMO 精确术语合并 | `entity.market.cosmo_merge` | 可传 `sample_refs` / `pages`；准备各 Product.cosmo 后保留 `terms/groups` 和位置计数，不做语义模型分组 |
 | COSMO 按阈值和目标商品同义聚合 | `entity.market.cosmo_aggregate` | `min_count`、`model`，可传 `target_product_ref` 准备真实目标上下文；保留原 TermGroup 结果 |
 | 选代表竞品、该分析哪几个商品、竞品样本怎么挑 | `entity.market.select_competitors` | 美国站 `term`，可选 `pages`、`limit`（默认 16，3–20）。复用 `solution_evolution` 的分类（不跑替代判断，同输入模型请求走缓存）：只留本体、同父体合并、同品牌 ≤2；方案头部（主维度每类月销前 3，份额 <5% 的类跳过，≤12）、已验证新品（评论 ≥30，≤3；不足 30 的最多 2 个只做 Listing 对照）、高销低分（月销 ≥300、评论 ≥100、评分 ≤4.3，≤4）、次新起量（上架 6–18 月、评论 ≥50、近 3 月上升，≤4）、高价标杆（入选样本无 ≥P75 商品时补 1 个评分 ≥4.3 的）。每个入选附理由；另给递补名单和“当前主流/正在上升”两组 |
+| 市场各做法/方案卖得怎么样、哪类在涨、各类利润、新品占比 | `entity.market.supply_trends` | `term`，可选 `pages`（默认 2）、`months`（3–36，默认 24）、`shipping_method`、`referral_rate`、`vat_rate`、`include_m2`、`include_tacos`（默认 True）、`acos_strategy`、`acos_category_id`。先取共享分类 `entity.market.solution_taxonomy`（7 天缓存）。按父体商品线统计，只算本体；每类逐月销量/份额/在售/新进入/新品件数与占比/同批 3 月与同比增速/前三品牌、前三商品线与中国卖家销量占比/现价销售额与 M1 利润额，截面含价格、M1、TACoS、M2（= M1 − TACoS，同批 ≥3 条才出；另有 m2_worst 假设全靠广告，只看底线）、评分、评论，及 ≤6/6–12/>12 月批次（含 TACoS 中位）。逐月销量含新品上架效应，看真实增长用同批增速。include_tacos 时每条本体商品线查 1 次反查词（Product 缓存 48h），SIF 无 ACoS 时 M2 为空不报错。缺 salesTrend 报 ERROR_MISSING_FIELDS |
+| 买家搜什么、各做法的搜索需求与转化/广告成本 | `entity.market.demand_trends` | `term`，可选 `seed_terms`（额外 ≤4）、`months`（3–36，默认 24）。每个种子挖词 1 次（≤50 词），模型把词归入方案类/泛需求/配件/离题（程序先按各类标题特有词给提示），按类出月搜索序列与当月点击率、转化率（购买÷点击）、CPC、CPA；增长只比同一批词。与供给侧同一 `taxonomy_id`/`class_id`，可按编号拼接。某类无专属词时标 no_keyword_signal，补 seed_terms 再查 |
 | 市场成功因子、缺口、改造提案 | `entity.market.success_factors` / `gap` / `proposals` | term + marketplace。**不传 `sample_refs` 时自动选样**（不再全量）：成功因子只用方案头部+已验证新品+次新起量；缺口与提案按“当前主流/正在上升”两组各 3–8 个商品分别分析，不足 3 个有效样本的组跳过并说明，顶层为第一个成功组、`groups` 列全部组，`evidence.selection` 写明规则、角色覆盖与剔除数；VOC 失败按同角色递补。显式 `sample_refs` 最多 20 个；至少 3 个有有效评论证据的商品 |
 | 市场时机 | `entity.market.timing` | 显式 `current_date`、`preparation_months`；自动补 Keyword 趋势，缺真实趋势就停止 |
 | TACOS、关键词市场广告后利润 | `entity.market.tacos` | term + pages；自动读取 SIF ACOS 与 Product 反查词，输出 3/6/12 月累进/互斥分组。属于估算，不含采购成本；缺广告数据不填零 |
@@ -82,7 +84,7 @@ Entity 负责补依赖及数据检查。缺必需证据返回具体缺项；上�
 
 字段能力复用 TTL 缓存；带样本/比较对象/日期/编辑要求的 task operation 不缓存结果，复用底层字段缓存。提案输出包含本次成功因子和缺口，不重复调用三套分析。
 
-Keyword.score 会补取候选词的四维指标；只有 search_volume、PPC 和 conversion_rate 仍可能不足。按错误中的逐词缺项报告，不把 PPC 当作竞争指标，也不补默认 5 分。
+Keyword.score 会补取候选词的四维指标；只有 search_volume、PPC 和 purchase_rate（购买率=购买÷搜索，旧名 conversion_rate）仍可能不足。购买率不是点击转化率，算 CPA 用购买÷点击（主关键词的 cvr）。按错误中的逐词缺项报告，不把 PPC 当作竞争指标，也不补默认 5 分。
 
 ## 确定性计算
 
@@ -91,6 +93,7 @@ Calc 也属于内部实现。旧 `calc.*` 调用应迁移到下列 Entity；普�
 | 计算 | 正式入口 | 调用条件 |
 |---|---|---|
 | FBA 费用、毛利率、资金回报 | `entity.product.fba_fee` / `margin` / `return_on_capital` | Product 自动准备价格、包裹数据；显式成本与日期属于任务参数 |
+| 子体销量拆分（哪个颜色/尺码是主力） | `entity.product.variant_sales` | 子体来自商品详情变体或显式 child_asins；按前台“过去一个月 X+ 件”下限拆父体件数，是估算，只看主力和大致占比 |
 | 主力词、Listing 覆盖 | `entity.product.primary_keywords` / `keyword_gap` | 自动准备反查词或当前 Listing |
 | 文案差异 | `entity.product.listing_diff` / `entity.product_draft.listing_diff` | 传 new_text 和 part；原文从实体读取 |
 | 满意度、材质门槛 | `entity.product.satisfaction` / `material_eligibility` | 自动准备评论评分或材质结论 |

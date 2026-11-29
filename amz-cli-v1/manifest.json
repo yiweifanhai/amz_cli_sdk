@@ -1,13 +1,13 @@
 {
   "name": "amz-cli-sdk",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "bundle": "amz-cli-v1",
-  "created_at": "2026-11-29T08:16:36.788906+00:00",
+  "created_at": "2026-11-29T20:08:46.865088+00:00",
   "python_requires": ">=3.11",
   "built_with_python": "3.13.12",
   "platform": "macOS-14.5-x86_64-i386-64bit-Mach-O",
   "machine": "x86_64",
-  "capability_count": 110,
+  "capability_count": 114,
   "skill_count": 12,
   "skills": [
     "amz (bundle entry)",
@@ -26,9 +26,9 @@
   "install_mode": "online dependency resolution with uv; local wheel contains the CLI",
   "wheels": [
     {
-      "file": "amz_cli_sdk-1.7.0-py3-none-any.whl",
-      "size": 798169,
-      "sha256": "13cd536a48e10608a1d6036ed7b91a9f717137731d319163f0b56e92dda0a30d"
+      "file": "amz_cli_sdk-1.8.0-py3-none-any.whl",
+      "size": 848697,
+      "sha256": "ef02da48dec68fc3c296d0103233e8e4616b21ebe7845b931ec7226c4b6d483a"
     }
   ]
 }
