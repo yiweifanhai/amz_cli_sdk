@@ -1,0 +1,6 @@
+interface:
+  display_name: "Amazon 产品方案评审"
+  short_description: "按 Kano 需求地图逐项对比最强竞品，判断方案能否胜出，明显不可行的直接否决"
+  default_prompt: "使用 $amz-proposal-review 评审这份产品方案提案：和现有竞品比是否更好、能否占领市场，给出否决/打回重做/待补证/通过和完整报告。"
+policy:
+  allow_implicit_invocation: true

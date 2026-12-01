@@ -215,6 +215,7 @@ amz run entity.product_draft.listing_diff --param draft_id=demo new_text="a x c"
 |---|---|---|
 | 安装 CLI、打开配置、设置 COSMO 图片或 API Key / Token | `amz-setup` | `amz setup --web`、`amz setup --status --json` |
 | 验证未上架新品想法 | `amz-concept-check` | `entity.keyword.*`、`entity.product.voc` |
+| 评审某市场的产品方案提案、和竞品比有没有优势、该不该否决 | `amz-proposal-review` | `entity.market.select_competitors`、`entity.market.kano`、`entity.market.solution_evolution` |
 | 理解市场驱动、方案变化和用户场景 | `amz-market-insight` | `entity.market.summary`、按需 `entity.market.cosmo`、`entity.product.voc` |
 | 判断现在入局是否错过需求窗口 | `amz-market-timing` | `entity.market.timing` |
 | 审查已上架 Listing 的硬伤、逐部分打分并举证 | `amz-listing-audit` | `entity.product.listing_audit` |

@@ -1,13 +1,13 @@
 # amz-cli 能力全索引
 
-> 本文件由 `scripts/gen_capabilities.py` 自动生成，勿手改。生成时间：2026-12-01 07:02 UTC，共 **114** 个能力。
+> 本文件由 `scripts/gen_capabilities.py` 自动生成，勿手改。生成时间：2026-12-01 18:28 UTC，共 **116** 个能力。
 
 每个能力一行：ID + 用途 + 必填参数 + 前置依赖（`requires`）。
 Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试，Calc 和 Analysis 不公开。
 需要完整可选参数与字段说明时，跑 `amz capabilities --id <id>`。
 原有能力的正式入口与兼容名称见 [调用映射](routes.md)；同一任务不要重复调用兼容入口。
 
-## 推荐入口：实体（entity）（92 个）
+## 推荐入口：实体（entity）（94 个）
 
 - `entity.keyword.aba_series` — 获取关键词 ABA 周排名序列（需 csv_path 指向 ABA CSV 文件） — lazy 按需填充 + TTL 回填（aba_file） 必填: `term`
 - `entity.keyword.cluster` — 对显式候选或已有 related_keywords 做意图聚类，当前词作为主词 — lazy 按需填充 + TTL 回填（analysis.cluster.keywords） 必填: `term`
@@ -26,6 +26,7 @@ Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试
 - `entity.market.demand_trends` — 市场需求走势：主词（及最多 4 个种子词）挖词后由模型把每个词归入共享方案类、泛需求、配件或离题，按类汇总月搜索量序列和当月展示、点击、购买、点击率、转化率、CPC、CPA 及增长 — Entity prepares required evidence; task result is not cached 必填: `term`
 - `entity.market.discover_dimensions` — Prepare one sample and its primary price dimension before other dimensions — Entity prepares required evidence; task result is not cached 必填: `term`, `keywords`
 - `entity.market.gap` — 市场共同缺口：至少 3 个有有效评论的商品；未传 sample_refs 时自动选样，按当前主流类和正在上升类各取 3–8 个商品分别分析，顶层为第一个成功组（显式 sample_refs 最多 20 个） — Entity prepares required evidence; task result is not cached 必填: `term`
+- `entity.market.kano` — 市场 Kano 需求地图：对 3–20 个竞品，模型把说同一需求的证据合并成需求项，程序按本次样本内的相对规则判类型，给每项宣称竞品数、差评人数、代表原话和出处月销；不写 Market 字段，非 Kano 问卷。默认 evidence_mode=low_star：每个竞品只抓 1–2 星评论（约 50 条，缓存 7 天）看大家在骂什么，做得好的地方取 Listing 宣称，类型为必备/必备但普遍没做好/主要痛点/次要痛点/差异点候选/潜在魅力/反向/无从判断。full：抓全星级评论，用好评、差评、愿望清单判必备/期望/魅力/潜在魅力/无差异/反向。近 12 个月新品多数已具备的魅力项（差异点候选）降为必备并标已普及 — Entity prepares required evidence; task result is not cached 必填: `term`, `sample_refs`
 - `entity.market.opportunity` — 市场机会/缺口分析（gap + 微改造提案 + 机会分，委托 calc.market.opportunity） — lazy 按需填充 + TTL 回填（calc.market.opportunity） 必填: `term` 依赖: `entity.market.stats`
 - `entity.market.primary_pricing_dimension` — Prepare Product prices and Keyword clusters before choosing a price dimension — Entity prepares required evidence; task result is not cached 必填: `term`, `keywords`
 - `entity.market.product_refs` — Fetch the market sample and save only Product references on this Market — lazy 按需填充 + TTL 回填（/competing-lookup） 必填: `term`
@@ -61,6 +62,7 @@ Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试
 - `entity.product.listing_micro_insert` — Insert planned keywords into this Product's current Listing — Entity prepares required evidence; task result is not cached 必填: `asin`, `insert_plan`
 - `entity.product.listing_part_rewrite` — Rewrite one existing title or bullet; its text is read from this Product — Entity prepares required evidence; task result is not cached 必填: `asin`, `part`, `keywords`
 - `entity.product.listing_rewrite` — Rewrite this Product's current title and bullets; return a separate draft — Entity prepares required evidence; task result is not cached 必填: `asin`
+- `entity.product.low_star_weaknesses` — 只看差评的痛点分析：抓 1–2 星评论（约 50 条，缓存 7 天），提取痛点与未满足需求 — lazy 按需填充 + TTL 回填（analysis.voc.weakness-signals） 必填: `asin` 依赖: `entity.product.product_details`
 - `entity.product.margin` — Calculate margin from Product facts and explicit cost assumptions — Entity prepares required evidence; task result is not cached 必填: `asin`
 - `entity.product.market` — 获取市场聚合视图（使用主力关键词），结果写回 self.market — lazy 按需填充 + TTL 回填（aggregate） 必填: `asin` 依赖: `entity.product.primary_keyword_ref`
 - `entity.product.market_opportunity` — 从 Product 直接获取 Market Opportunity；自动级联 Market 与 Stats — lazy 按需填充 + TTL 回填（entity.market.opportunity） 必填: `asin` 依赖: `entity.product.market_stats`
