@@ -2,7 +2,7 @@
 name: amz-listing-audit
 description: >
   审查已上架（尤其是新品）Amazon Listing 的硬伤：按标题、五点、主图、副图、A+、描述
-  逐部分打分并给出可核对的证据——关键词数据、同方案竞品与同期新品怎么写、真实买家是谁。
+  逐部分打分并给出可核对的证据——关键词数据、同方案竞品与同期新品怎么写、目标人群（来自 brief 与搜索词）。
   用于“帮我看看这条链接哪里有问题”“review 员工做的 Listing”“Listing 打分/体检/诊断”
   “主图人群对不对”“关键词埋没埋对”等请求；不用于直接改写文案（改写用 amz-listing-rewrite）、
   未上架概念验证（用 amz-concept-check）或利润、合规与专利结论。
@@ -13,7 +13,7 @@ metadata:
 # Amazon Listing 审查
 
 目标：找出这条 Listing 必须改的问题，每条都能拿给写它的人核对。证据是"原因级"的：
-这个词搜索和成交都大却没埋、竞品 N 个里 M 个都写了、主图展示的人群与评论里的真实买家不符；
+这个词搜索和成交都大却没埋、竞品 N 个里 M 个都写了、主图展示的人群与 brief 和搜索词指向的目标人群不符；
 不是"排名靠后"这种结果。
 
 ## 输入
@@ -39,7 +39,7 @@ amz run entity.product.listing_audit --param asin=<ASIN> \
 常用参数：`benchmark_asins`、`pages`（每个核心词取样页数，默认 1）、`peer_months`（同期窗口，默认 6）、
 `include_visual=false`（只审文案时）。完整参数以 `amz capabilities --id entity.product.listing_audit` 为准。
 
-一次审查约 2–4 分钟（冷缓存），包含：拉竞品详情、竞品评论洞察、COSMO、多模态看图。
+一次审查约 2–4 分钟（冷缓存），包含：拉竞品详情、关键词相关性、COSMO、多模态看图；不抓评论，需求画像只来自高相关搜索词和 brief，人群信息靠用户在 brief 里说清。
 批量审查前告诉用户预计耗时。
 
 ## 读结果
@@ -62,7 +62,7 @@ amz run entity.product.listing_audit --param asin=<ASIN> \
 ## 边界
 
 - 分数和结论来自 Entity 的规则与证据；不要凭常识加分减分或补数据。
-- `not_checked` 中的部分（例如 A+ 数据源未返回、评论服务失败）要明说"未检查"。
+- `not_checked` 中的部分（例如 A+ 数据源未返回、竞品详情拉取失败）要明说"未检查"。
 - A+ 为空不等于没做 A+，数据源可能漏抓，按报告原文提示用户人工确认。
 - 本品自己的点击率、转化率卖家精灵查不到；用户提供后台 Search Query Performance 报表前，
   不要对本品转化率下结论。

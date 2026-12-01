@@ -1,6 +1,6 @@
 # amz-cli 能力全索引
 
-> 本文件由 `scripts/gen_capabilities.py` 自动生成，勿手改。生成时间：2026-11-29 20:08 UTC，共 **114** 个能力。
+> 本文件由 `scripts/gen_capabilities.py` 自动生成，勿手改。生成时间：2026-12-01 07:02 UTC，共 **114** 个能力。
 
 每个能力一行：ID + 用途 + 必填参数 + 前置依赖（`requires`）。
 Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试，Calc 和 Analysis 不公开。
@@ -75,7 +75,7 @@ Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试
 - `entity.product.product_details` — 从 product-info 拉取富文本字段（五点/描述/全量图片/变体/完整类目树等，慢端点按需） — lazy 按需填充 + TTL 回填（/product-info） 必填: `asin`
 - `entity.product.return_on_capital` — Calculate capital returns with this Product's price, weight and platform fees — Entity prepares required evidence; task result is not cached 必填: `asin`, `unit_cost`
 - `entity.product.reverse_keywords` — 通过 ASIN 反查该商品的流量关键词列表（流量占比/自然占比/PPC 等） — lazy 按需填充 + TTL 回填（/keyword-reverse） 必填: `asin`
-- `entity.product.reviews` — 获取评论集（mode: low/mid/high 每星 20/50/100 条，仅 star_filter="all" 时生效） — lazy 按需填充 + TTL 回填（/amazon/reviews） 必填: `asin`
+- `entity.product.reviews` — 获取评论集（mode: low/mid/high 每星最多 1–2 / 2–5 / 2–6 页、每页 10 条，差评多抓好评少抓；先抓 5 星拿星级分布，没有评论的星级跳过，仅 star_filter="all" 时生效） — lazy 按需填充 + TTL 回填（/amazon/reviews） 必填: `asin`
 - `entity.product.rufus_qa` — 获取商品的 Rufus AI 问答 — lazy 按需填充 + TTL 回填（/rufus） 必填: `asin`
 - `entity.product.satisfaction` — Calculate satisfaction from this Product's review summary and rating — Entity prepares required evidence; task result is not cached 必填: `asin`
 - `entity.product.strengths` — 创新优势分析：从 Listing 文案中找出产品真正的创新点和竞争优势 — lazy 按需填充 + TTL 回填（analysis.voc.strength-signals） 必填: `asin` 依赖: `entity.product.product_details`
@@ -124,7 +124,7 @@ Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试
 - `product.get` — 通过 ASIN 获取商品详情（慢端点，首次调用需等 10-30s）；marketplace 支持 15 个亚马逊站点，默认 US 必填: `asin`
 - `product.nr-page` — 解析 Amazon New Releases 榜单页 必填: `url`
 - `product.refinements` — 获取关键词搜索的筛选维度（仅美国站） 必填: `keyword`
-- `product.reviews` — 获取 ASIN 评论列表。支持 mode (low/mid/high 每星 20/50/100 条) 或手动 star_filter/max_pages；marketplace 支持 15 个亚马逊站点，默认 US 必填: `asin`
+- `product.reviews` — 获取 ASIN 评论列表。支持 mode (low/mid/high 每星最多 1–2 / 2–5 / 2–6 页、每页 10 条，差评多抓好评少抓；先抓 5 星拿星级分布，没有评论的星级跳过) 或手动 star_filter/max_pages；marketplace 支持 15 个亚马逊站点，默认 US 必填: `asin`
 - `product.rufus` — 获取 ASIN 的 Rufus AI 问答（仅美国站） 必填: `asin`
 - `product.search` — Amazon 关键词搜索；marketplace 支持 15 个亚马逊站点，默认 US 必填: `keyword`
 - `search.web` — 火山通用 web 搜索 必填: `query`
