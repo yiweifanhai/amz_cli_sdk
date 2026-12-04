@@ -1,6 +1,6 @@
 # amz-cli 能力全索引
 
-> 本文件由 `scripts/gen_capabilities.py` 自动生成，勿手改。生成时间：2026-12-01 18:28 UTC，共 **116** 个能力。
+> 本文件由 `scripts/gen_capabilities.py` 自动生成，勿手改。生成时间：2026-12-04 04:00 UTC，共 **115** 个能力。
 
 每个能力一行：ID + 用途 + 必填参数 + 前置依赖（`requires`）。
 Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试，Calc 和 Analysis 不公开。
@@ -111,7 +111,7 @@ Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试
 - `composite.scaffold` — 生成新 pipeline 空模板（spec.json + pipeline.py 骨架）到用户 composite 目录 必填: `name`
 - `composite.validate` — 校验 PipelineSpec：结构化校验 + 能力 ID 存在性校验，返回 errors 列表 必填: `spec`
 
-## 底层数据获取（data）（18 个）
+## 底层数据获取（data）（17 个）
 
 - `ads.keyword-funnel` — SIF 关键词流量漏斗 + 广告成本（搜索量/点击/订单/CPC/CPA/ACOS）；marketplace 支持 US/UK/DE/FR/IT/ES/JP/CA/AU/MX/BR/AE/SA，默认 US 必填: `keywords`
 - `category.search` — 关键词或类目名搜索 Amazon 类目
@@ -126,8 +126,7 @@ Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试
 - `product.get` — 通过 ASIN 获取商品详情（慢端点，首次调用需等 10-30s）；marketplace 支持 15 个亚马逊站点，默认 US 必填: `asin`
 - `product.nr-page` — 解析 Amazon New Releases 榜单页 必填: `url`
 - `product.refinements` — 获取关键词搜索的筛选维度（仅美国站） 必填: `keyword`
-- `product.reviews` — 获取 ASIN 评论列表。支持 mode (low/mid/high 每星最多 1–2 / 2–5 / 2–6 页、每页 10 条，差评多抓好评少抓；先抓 5 星拿星级分布，没有评论的星级跳过) 或手动 star_filter/max_pages；marketplace 支持 15 个亚马逊站点，默认 US 必填: `asin`
+- `product.reviews` — 获取 ASIN 评论列表。支持 mode (low/mid/high 每星最多 1–2 / 2–5 / 2–6 页、每页 10 条，差评多抓好评少抓；先抓 5 星拿星级分布，没有评论的星级跳过) 或手动 star_filter（all / one_star / two_star / three_star / four_star / five_star）/max_pages；marketplace 支持 15 个亚马逊站点，默认 US 必填: `asin`
 - `product.rufus` — 获取 ASIN 的 Rufus AI 问答（仅美国站） 必填: `asin`
 - `product.search` — Amazon 关键词搜索；marketplace 支持 15 个亚马逊站点，默认 US 必填: `keyword`
 - `search.web` — 火山通用 web 搜索 必填: `query`
-- `supply.search-1688` — 通过图片 URL 搜索 1688 供应商（Top50 相似度排序） 必填: `asin`, `image_url`

@@ -202,7 +202,7 @@ amz run entity.product_draft.listing_diff --param draft_id=demo new_text="a x c"
 ```
 
 其余公开能力（COSMO、需求评估、创新评估、市场缺口、进入时机、材质门槛、
-类目树、Rufus、1688 供应商、SIF 广告漏斗等）都在 `references/capabilities.md`，
+类目树、Rufus、SIF 广告漏斗等）都在 `references/capabilities.md`，
 接任务时按关键词查索引，别凭印象选能力。
 
 ## 5. 垂类 Agent 路由

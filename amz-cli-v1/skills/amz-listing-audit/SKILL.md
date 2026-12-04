@@ -12,7 +12,7 @@ metadata:
 
 # Amazon Listing 审查
 
-目标：找出这条 Listing 必须改的问题，每条都能拿给写它的人核对。证据是"原因级"的：
+目标：对照同方案竞品和平台规则，列出这条 Listing 缺了什么、可以补什么，每条都能拿给写它的人核对。证据是"原因级"的：
 这个词搜索和成交都大却没埋、竞品 N 个里 M 个都写了、主图展示的人群与 brief 和搜索词指向的目标人群不符；
 不是"排名靠后"这种结果。
 
@@ -39,7 +39,7 @@ amz run entity.product.listing_audit --param asin=<ASIN> \
 常用参数：`benchmark_asins`、`pages`（每个核心词取样页数，默认 1）、`peer_months`（同期窗口，默认 6）、
 `include_visual=false`（只审文案时）。完整参数以 `amz capabilities --id entity.product.listing_audit` 为准。
 
-一次审查约 2–4 分钟（冷缓存），包含：拉竞品详情、关键词相关性、COSMO、多模态看图；不抓评论，需求画像只来自高相关搜索词和 brief，人群信息靠用户在 brief 里说清。
+一次审查约 4–12 分钟（2026-12-01 实测 6 条：223–715 秒，中位约 440 秒），包含：拉竞品详情、关键词相关性、COSMO、多模态看图；不抓评论，需求画像只来自高相关搜索词和 brief，人群信息靠用户在 brief 里说清。
 批量审查前告诉用户预计耗时。
 
 ## 读结果
@@ -47,7 +47,9 @@ amz run entity.product.listing_audit --param asin=<ASIN> \
 返回 `ListingAuditOutput`：
 
 - `report_markdown`：给人看的完整报告，**直接展示它**，不要重写或删减证据。
-- `verdict`：red 必须返工 / yellow 限期整改 / green 可以微调。
+- `verdict`：red 对照竞品有明显缺口 / yellow 对照竞品有待补项 / green 对照竞品无明显缺口 / incomplete 审查不完整需重跑。
+  这是对照同方案竞品和平台规则的**检查清单**，不是销量预测：2026-12-01 在 30 个头部/尾部商品上评测，
+  结论与月销没有关系（头部爆款同样多为 red）。不要对用户说"这条 Listing 卖不动/必须返工"，只说缺了什么、怎么补。
 - `sections[]`：每部分 `score`（满分 10，硬伤 -3、建议 -1）、`findings`（现状 / 对照 / 判断 / 改法 / 负责岗位）。
 - `not_checked`、`limitations`：没检查到的项与原因。必须告诉用户，不能当作"没问题"。
 
