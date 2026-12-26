@@ -51,6 +51,10 @@ amz run entity.product.listing_audit --param asin=<ASIN> \
   这是对照同方案竞品和平台规则的**检查清单**，不是销量预测：2026-12-01 在 30 个头部/尾部商品上评测，
   结论与月销没有关系（头部爆款同样多为 red）。不要对用户说"这条 Listing 卖不动/必须返工"，只说缺了什么、怎么补。
 - `sections[]`：每部分 `score`（满分 10，硬伤 -3、建议 -1）、`findings`（现状 / 对照 / 判断 / 改法 / 负责岗位）。
+  平台规则类硬伤（2026-12-06 起）：标题超过 75 字符、同一个词超过两次、促销词 / 全大写（连续两个以上全大写词；
+  单个全大写词多为品牌、产品线或缩写，不算）/ 装饰符号，五点少于 3 条、
+  全大写 / 退款保证 / 表情与 ™ ® €，主图最长边低于 500 像素。五点 3–4 条、主图 500–999 像素（不能放大）只算建议。
+  模型给的硬伤必须有「X/N 个竞品」（N 不超过实际对照的竞品数）或已分析评论里的提及人数，否则降为建议。
 - `not_checked`、`limitations`：没检查到的项与原因。必须告诉用户，不能当作"没问题"。
 
 批量时额外输出一张汇总表：ASIN | 负责人 | 结论 | 标题 | 五点 | 主图 | 副图 | A+ | 描述 | 硬伤数。
@@ -58,7 +62,8 @@ amz run entity.product.listing_audit --param asin=<ASIN> \
 ## 后续动作
 
 - 文案问题需要出新稿时，转交 `amz-listing-rewrite`：缺的关键词传 `listing_micro_insert` 的
-  insert_plan，或用 `listing_part_rewrite` 改指定部分，并把审查结论作为 feedback。
+  insert_plan；改某一部分用 `listing_part_rewrite`，part 填 title / bp1–bp5，把审查结论原话传给 `feedback`，
+  有要补的词再传 `keywords`（只删违规表述时可以不传 keywords）。
 - 图片问题输出改图需求：哪张图、现在表达什么、应该表达什么、参考哪个竞品 ASIN。不要生成图片。
 
 ## 边界

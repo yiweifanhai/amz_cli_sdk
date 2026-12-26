@@ -20,7 +20,7 @@ Skill 只通过 Entity 或已注册 Composite 调用计算和分析业务。`cal
 | COSMO 精确术语合并 | `entity.market.cosmo_merge` | 可传 `sample_refs` / `pages`；准备各 Product.cosmo 后保留 `terms/groups` 和位置计数，不做语义模型分组 |
 | COSMO 按阈值和目标商品同义聚合 | `entity.market.cosmo_aggregate` | `min_count`、`model`，可传 `target_product_ref` 准备真实目标上下文；保留原 TermGroup 结果 |
 | 选代表竞品、该分析哪几个商品、竞品样本怎么挑 | `entity.market.select_competitors` | 美国站 `term`，可选 `pages`、`limit`（默认 16，3–20）。复用 `solution_evolution` 的分类（不跑替代判断，同输入模型请求走缓存）：只留本体、同父体合并、同品牌 ≤2；方案头部（主维度每类月销前 3，份额 <5% 的类跳过，≤12）、已验证新品（评论 ≥30，≤3；不足 30 的最多 2 个只做 Listing 对照）、高销低分（月销 ≥300、评论 ≥100、评分 ≤4.3，≤4）、次新起量（上架 6–18 月、评论 ≥50、近 3 月上升，≤4）、高价标杆（入选样本无 ≥P75 商品时补 1 个评分 ≥4.3 的）。每个入选附理由；另给递补名单和“当前主流/正在上升”两组 |
-| 市场各做法/方案卖得怎么样、哪类在涨、各类利润、新品占比 | `entity.market.supply_trends` | `term`，可选 `pages`（默认 2）、`months`（3–36，默认 24）、`shipping_method`、`referral_rate`、`vat_rate`、`include_m2`、`include_tacos`（默认 True）、`acos_strategy`、`acos_category_id`。先取共享分类 `entity.market.solution_taxonomy`（7 天缓存）。按父体商品线统计，只算本体；每类逐月销量/份额/在售/新进入/新品件数与占比/同批 3 月与同比增速/前三品牌、前三商品线与中国卖家销量占比/现价销售额与 M1 利润额，截面含价格、M1、TACoS、M2（= M1 − TACoS，同批 ≥3 条才出；另有 m2_worst 假设全靠广告，只看底线）、评分、评论，及 ≤6/6–12/>12 月批次（含 TACoS 中位）。逐月销量含新品上架效应，看真实增长用同批增速。include_tacos 时每条本体商品线查 1 次反查词（Product 缓存 48h），SIF 无 ACoS 时 M2 为空不报错。缺 salesTrend 报 ERROR_MISSING_FIELDS |
+| 市场各做法/方案卖得怎么样、哪类在涨、各类利润、新品占比 | `entity.market.supply_trends` | `term`，可选 `pages`（默认 3）、`months`（3–36，默认 24）、`shipping_method`、`referral_rate`、`vat_rate`、`include_m2`、`include_tacos`（默认 True）、`acos_strategy`、`acos_category_id`。先取共享分类 `entity.market.solution_taxonomy`（7 天缓存）。按父体商品线统计，只算本体；每类逐月销量/份额/在售/新进入/新品件数与占比/同批 3 月与同比增速/前三品牌、前三商品线与中国卖家销量占比/现价销售额与 M1 利润额，截面含价格、M1、TACoS、M2（= M1 − TACoS，同批 ≥3 条才出；另有 m2_worst 假设全靠广告，只看底线）、评分、评论，及 ≤6/6–12/>12 月批次（含 TACoS 中位）。逐月销量含新品上架效应，看真实增长用同批增速。include_tacos 时每条本体商品线查 1 次反查词（Product 缓存 48h），SIF 无 ACoS 时 M2 为空不报错。缺 salesTrend 报 ERROR_MISSING_FIELDS |
 | 买家搜什么、各做法的搜索需求与转化/广告成本 | `entity.market.demand_trends` | `term`，可选 `seed_terms`（额外 ≤4）、`months`（3–36，默认 24）。每个种子挖词 1 次（≤50 词），模型把词归入方案类/泛需求/配件/离题（程序先按各类标题特有词给提示），按类出月搜索序列与当月点击率、转化率（购买÷点击）、CPC、CPA；增长只比同一批词。与供给侧同一 `taxonomy_id`/`class_id`，可按编号拼接。某类无专属词时标 no_keyword_signal，补 seed_terms 再查 |
 | 市场 Kano 需求地图、人有我优/人无我有、大家在骂什么、哪些是必备需求 | `entity.market.kano` | `term` + 必填 `sample_refs`（3–20 个同站点竞品，通常取自 `select_competitors`），可选 `current_date`、`evidence_mode`。默认 `low_star`：每个竞品只抓 1–2 星评论约 50 条（缓存 7 天，评论按条计费）看在骂什么，做得好的地方取 Listing 宣称；判必备/必备但普遍没做好/主要痛点/次要痛点/差异点候选/潜在魅力/反向/无从判断。`full` 抓全星级评论判必备/期望/魅力/潜在魅力/无差异/反向。近 12 个月新品多数已具备的差异点降为必备并标已普及。每项给宣称竞品数、差评人数、宣称竞品月销份额、原话与出处。不持久化；有效样本 <3 停止。推断，非问卷 |
 | 市场成功因子、缺口、改造提案 | `entity.market.success_factors` / `gap` / `proposals` | term + marketplace。**不传 `sample_refs` 时自动选样**（不再全量）：成功因子只用方案头部+已验证新品+次新起量；缺口与提案按“当前主流/正在上升”两组各 3–8 个商品分别分析，不足 3 个有效样本的组跳过并说明，顶层为第一个成功组、`groups` 列全部组，`evidence.selection` 写明规则、角色覆盖与剔除数；VOC 失败按同角色递补。显式 `sample_refs` 最多 20 个；至少 3 个有有效评论证据的商品 |
@@ -34,7 +34,7 @@ Skill 只通过 Entity 或已注册 Composite 调用计算和分析业务。`cal
 
 ## 站点范围
 
-- 卖家精灵数据支持 US、JP、UK、DE、FR、IT、ES、CA、IN、MX、BR、AU、AE（GB 即 UK）：市场样本与 stats/profile/opportunity/summary、关键词指标/趋势/扩展、ASIN 反查与主力词、竞品。非美国站价格是当地币种。
+- 卖家精灵数据支持 US、JP、UK、DE、FR、IT、ES、CA、IN、MX、BR、AU、AE（GB 即 UK）：市场样本与 stats/profile/summary、关键词指标/趋势/扩展、ASIN 反查与主力词、竞品。非美国站价格是当地币种。
 - 利润（finance、margin、return_on_capital）支持上述全部站点：金额为当地币种，先扣售价内含税（BR 须传 vat_rate），非美国站 FBA 费用卖家精灵竞品数据自带值；fba_fee 查表任务只支持 US。
 - 商品详情、评论、商品与市场 COSMO、VOC、成功因子/缺口/提案（含自动选样）、定价维度、创新度、方案演进/方向/前景支持上述全部站点（另有 NL、SE 可直取详情评论，但无卖家精灵样本）；非美国站营收门槛按当日汇率把 5000 美元折成当地币，方案前景在非英语站须传中文 taobao_term。
 - Listing 改写/插词/分段改写/分配与 Listing 审查按站点语言工作（德、法、意、西、葡、日、荷、瑞及英语站）。
@@ -99,7 +99,8 @@ Calc 也属于内部实现。旧 `calc.*` 调用应迁移到下列 Entity；普�
 | 文案差异 | `entity.product.listing_diff` / `entity.product_draft.listing_diff` | 传 new_text 和 part；原文从实体读取 |
 | 满意度、材质门槛 | `entity.product.satisfaction` / `material_eligibility` | 自动准备评论评分或材质结论 |
 | 流量维度 | `entity.product.traffic_dimensions` | 传同站点 market_ref，价格带来自 Market 样本 |
-| 市场统计、画像、机会分 | `entity.market.stats` / `profile` / `opportunity` | 使用 Market 当前样本，可显式传 pages |
+| 市场统计、画像 | `entity.market.stats` / `profile` | 使用多词去重后的直接竞品，`sample.accessory` / `off_topic` 列出未计入的配件相邻品和离题商品，`sample.note` 说明缺项和混合规格；品牌集中度按父体去重、按月销算（`monopoly.basis`），`sellers.amazon_pct` 只算亚马逊自营、`us_pct` 是美国卖家；`opportunity`（机会分）已停用，不要调用 |
+| 查某个词的竞品名单、市场有哪些商品 | `entity.market.products`；归类看 `entity.market.sample_roles` | 卖家精灵主词、挖词和代表 ASIN 反查。模型只筛一次词，商品在本地过滤。按父体去重，只保留可归属估算月销量大于零的父体，按月销量降序取前 200 个，附已有月销历史。pages=1 快查，新市场默认 3。看 discovery 确认命中、混合父体和查询限制。按词查付费自然排名才用 `market.competitors` 的 `source=search` |
 | 需求分、COSMO 精确合并 | `entity.market.demand` / `cosmo_merge` | 延续前文证据模型与 Product refs 规则 |
 
 已有完整数据也不能用内部测试接口绕过 Entity。收到缺项时恢复数据源或补用户真实任务条件，不传假价格、假评论或任意商品字典。

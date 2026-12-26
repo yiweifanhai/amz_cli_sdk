@@ -13,6 +13,9 @@
 | FCC 设备授权 | https://www.fcc.gov/oet/ea | 射频设备授权规则和数据库入口 |
 | EPA 抗菌与农药声称 | https://www.epa.gov/pesticide-registration/antimicrobial-pesticide-registration | 抗菌、消毒和农药声称的注册要求 |
 | EPA 处理物品 | https://www.epa.gov/safepestcontrol/consumer-products-treated-pesticides | treated articles 豁免边界与公共健康声称 |
+| Amazon 受限商品（含区域限售） | https://sellercentral.amazon.com/help/hub/reference/external/200164330 | 禁售、区域限售、需审批和跨境限售商品；州或地方禁售按页面所列和当地法规核对 |
+| 纽扣及硬币电池（Reese's Law） | 在 CPSC 官网检索 Reese's Law 与 16 CFR 1263（ANSI/UL 4200A） | 电池仓、警示标签与测试范围；亚马逊所需 CPC/GCC、测试报告和包装图片见知识库「亚马逊官方销售政策与商品合规」§2 |
+| 儿童隐私（COPPA） | https://www.ftc.gov/legal-library/browse/rules/childrens-online-privacy-protection-rule-coppa | 面向 13 岁以下儿童、收集个人信息的联网、App 或语音产品 |
 
 ## 使用规则
 

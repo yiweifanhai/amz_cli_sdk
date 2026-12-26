@@ -1,18 +1,18 @@
 # amz-cli 能力全索引
 
-> 本文件由 `scripts/gen_capabilities.py` 自动生成，勿手改。生成时间：2026-12-04 05:30 UTC，共 **115** 个能力。
+> 本文件由 `scripts/gen_capabilities.py` 自动生成，勿手改。生成时间：2026-12-26 18:54 UTC，共 **116** 个能力。
 
 每个能力一行：ID + 用途 + 必填参数 + 前置依赖（`requires`）。
 Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试，Calc 和 Analysis 不公开。
 需要完整可选参数与字段说明时，跑 `amz capabilities --id <id>`。
 原有能力的正式入口与兼容名称见 [调用映射](routes.md)；同一任务不要重复调用兼容入口。
 
-## 推荐入口：实体（entity）（94 个）
+## 推荐入口：实体（entity）（95 个）
 
 - `entity.keyword.aba_series` — 获取关键词 ABA 周排名序列（需 csv_path 指向 ABA CSV 文件） — lazy 按需填充 + TTL 回填（aba_file） 必填: `term`
 - `entity.keyword.cluster` — 对显式候选或已有 related_keywords 做意图聚类，当前词作为主词 — lazy 按需填充 + TTL 回填（analysis.cluster.keywords） 必填: `term`
 - `entity.keyword.market` — 获取该关键词的市场分析实体 — lazy 按需填充 + TTL 回填（entity.market） 必填: `term`
-- `entity.keyword.market_opportunity` — 从 Keyword 直接获取 Market Opportunity；自动级联 Market 与 Stats — lazy 按需填充 + TTL 回填（entity.market.opportunity） 必填: `term` 依赖: `entity.keyword.market_stats`
+- `entity.keyword.market_opportunity` — 【已停用】Market 机会分的 Keyword 门面；只返回停用说明，改看市场统计、供需走势或方案前景 — lazy 按需填充 + TTL 回填（entity.market.opportunity） 必填: `term` 依赖: `entity.keyword.market_stats`
 - `entity.keyword.market_profile` — 从 Keyword 直接获取 Market Profile；自动级联 Market 与 Stats — lazy 按需填充 + TTL 回填（entity.market.profile） 必填: `term` 依赖: `entity.keyword.market_stats`
 - `entity.keyword.market_stats` — 从 Keyword 直接获取 Market Stats；缺少 Market 时自动级联创建 — lazy 按需填充 + TTL 回填（entity.market.stats） 必填: `term` 依赖: `entity.keyword.market`
 - `entity.keyword.metrics` — 获取关键词特征（core 字段刷新） — lazy 按需填充 + TTL 回填（/keyword-miner） 必填: `term`
@@ -27,12 +27,13 @@ Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试
 - `entity.market.discover_dimensions` — Prepare one sample and its primary price dimension before other dimensions — Entity prepares required evidence; task result is not cached 必填: `term`, `keywords`
 - `entity.market.gap` — 市场共同缺口：至少 3 个有有效评论的商品；未传 sample_refs 时自动选样，按当前主流类和正在上升类各取 3–8 个商品分别分析，顶层为第一个成功组（显式 sample_refs 最多 20 个） — Entity prepares required evidence; task result is not cached 必填: `term`
 - `entity.market.kano` — 市场 Kano 需求地图：对 3–20 个竞品，模型把说同一需求的证据合并成需求项，程序按本次样本内的相对规则判类型，给每项宣称竞品数、差评人数、代表原话和出处月销；不写 Market 字段，非 Kano 问卷。默认 evidence_mode=low_star：每个竞品只抓 1–2 星评论（约 50 条，缓存 7 天）看大家在骂什么，做得好的地方取 Listing 宣称，类型为必备/必备但普遍没做好/主要痛点/次要痛点/差异点候选/潜在魅力/反向/无从判断。full：抓全星级评论，用好评、差评、愿望清单判必备/期望/魅力/潜在魅力/无差异/反向。近 12 个月新品多数已具备的魅力项（差异点候选）降为必备并标已普及 — Entity prepares required evidence; task result is not cached 必填: `term`, `sample_refs`
-- `entity.market.opportunity` — 市场机会/缺口分析（gap + 微改造提案 + 机会分，委托 calc.market.opportunity） — lazy 按需填充 + TTL 回填（calc.market.opportunity） 必填: `term` 依赖: `entity.market.stats`
+- `entity.market.opportunity` — 【已停用】原市场机会分（只有 4 个取值且依据失真）；现在只返回停用说明，改看 stats / supply_trends / solution_outlook — lazy 按需填充 + TTL 回填（calc.market.opportunity） 必填: `term` 依赖: `entity.market.stats`
 - `entity.market.primary_pricing_dimension` — Prepare Product prices and Keyword clusters before choosing a price dimension — Entity prepares required evidence; task result is not cached 必填: `term`, `keywords`
-- `entity.market.product_refs` — Fetch the market sample and save only Product references on this Market — lazy 按需填充 + TTL 回填（/competing-lookup） 必填: `term`
-- `entity.market.products` — Return the legacy competitor rows projected from locally stored Products — lazy 按需填充 + TTL 回填（entity.product） 必填: `term` 依赖: `entity.market.product_refs`
-- `entity.market.profile` — 8 维市场画像（综合评分，委托 calc.market.calculate_profile） — lazy 按需填充 + TTL 回填（calc.market.profile） 必填: `term` 依赖: `entity.market.stats`
+- `entity.market.product_refs` — 卖家精灵多词查直接竞品，按父体去重，只取可归属估算月销量大于零的前 200 个父体引用。pages 为每词最大页数（1–3），不调用付费前台搜索 — lazy 按需填充 + TTL 回填（analysis.market.discovery） 必填: `term`
+- `entity.market.products` — 读取共享竞品的商品资料、估算月销量和已有销量历史。自动取样只选可归属估算月销量大于零的父体，降序取前 200，每个父体返回一个代表子体 — lazy 按需填充 + TTL 回填（entity.product） 必填: `term` 依赖: `entity.market.product_refs`
+- `entity.market.profile` — 8 维市场画像（综合评分，委托 calc.market.profile） — lazy 按需填充 + TTL 回填（calc.market.profile） 必填: `term` 依赖: `entity.market.stats`
 - `entity.market.proposals` — 产品改进提案：同一批样本的缺口与成功因子生成改进提案；未传 sample_refs 时自动选样并按主流/上升两组分别生成，顶层为第一个成功组（显式 sample_refs 最多 20 个） — Entity prepares required evidence; task result is not cached 必填: `term`
+- `entity.market.sample_roles` — 查看直接竞品、配件、离题和待定商品，以及查询词、种子 ASIN、命中来源与预算使用情况 — lazy 按需填充 + TTL 回填（analysis.market.sample_roles） 必填: `term` 依赖: `entity.market.product_refs`
 - `entity.market.select_competitors` — 代表竞品选样：复用方案演进分类（本体/配件/离题、主维度类别、已验证新品），按方案头部、已验证新品、高销低分、次新起量、高价标杆选出约 16 个商品（上限 20），附理由、递补名单、Listing 对照和主流/上升两组；成功因子、缺口、提案未传 sample_refs 时自动使用 — Entity prepares required evidence; task result is not cached 必填: `term`
 - `entity.market.solution_directions` — 创新方向证据卡：按父体合并商品线，模型只给标题打方案标签，程序用已验证新品、官方销量标记、新老份额变化和跟进起量给方向定 A/B/C，并为 A/B 卡写解释 — Entity prepares required evidence; task result is not cached 必填: `term`
 - `entity.market.solution_evolution` — 市场创新方向：用亚马逊前台筛选和模型补充维度给商品分类（标题+主图），程序算每类份额、同批老品走势、新品起量并定阶段与证据等级，再结合常识判断哪类在替代哪类、为什么更好 — Entity prepares required evidence; task result is not cached 必填: `term`
@@ -46,7 +47,7 @@ Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试
 - `entity.market.timing` — Use real dated trends and explicit launch context; never infer from a word alone — Entity prepares required evidence; task result is not cached 必填: `term`, `current_date`, `preparation_months`
 - `entity.product.classify` — Apply explicit decision dimensions to this Product's prepared facts — Entity prepares required evidence; task result is not cached 必填: `asin`, `dimensions`
 - `entity.product.compare` — Compare current product facts with three to five real benchmark Products — Entity prepares required evidence; task result is not cached 必填: `asin`, `benchmark_refs`
-- `entity.product.competitors` — 获取竞品列表，转为 Product 实例列表 — lazy 按需填充 + TTL 回填（/competing-lookup） 必填: `asin`
+- `entity.product.competitors` — 从主力关键词所在市场读取竞品，排除本品及同父体变体。默认沿用市场页数，新市场默认 3 页 — lazy 按需填充 + TTL 回填（entity.market.product_refs） 必填: `asin` 依赖: `entity.product.primary_keyword_ref`
 - `entity.product.copyability` — 创新可复制性评估，结果写回 self.copyability — lazy 按需填充 + TTL 回填（analysis.innovation.copyability） 必填: `asin` 依赖: `entity.product.product_details`
 - `entity.product.core` — 刷新 competing-lookup 提供的 Product core 字段 — lazy 按需填充 + TTL 回填（/competing-lookup） 必填: `asin`
 - `entity.product.cosmo` — Extract COSMO from Listing text and optional product/A+ image text — lazy 按需填充 + TTL 回填（analysis.cosmo.extract） 必填: `asin` 依赖: `entity.product.product_details`
@@ -60,12 +61,12 @@ Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试
 - `entity.product.listing_audit` — 新品 Listing 分部分审查：按核心词找同方案竞品、同期新品和流量赢家，对照真实需求逐部分找硬伤并给证据 — Entity prepares required evidence; task result is not cached 必填: `asin`
 - `entity.product.listing_diff` — Compare proposed text with this Product or ProductDraft's saved Listing part — Entity prepares required evidence; task result is not cached 必填: `asin`, `new_text`
 - `entity.product.listing_micro_insert` — Insert planned keywords into this Product's current Listing — Entity prepares required evidence; task result is not cached 必填: `asin`, `insert_plan`
-- `entity.product.listing_part_rewrite` — Rewrite one existing title or bullet; its text is read from this Product — Entity prepares required evidence; task result is not cached 必填: `asin`, `part`, `keywords`
+- `entity.product.listing_part_rewrite` — Rewrite one existing title or bullet; its text is read from this Product — Entity prepares required evidence; task result is not cached 必填: `asin`, `part`
 - `entity.product.listing_rewrite` — Rewrite this Product's current title and bullets; return a separate draft — Entity prepares required evidence; task result is not cached 必填: `asin`
 - `entity.product.low_star_weaknesses` — 只看差评的痛点分析：抓 1–2 星评论（约 50 条，缓存 7 天），提取痛点与未满足需求 — lazy 按需填充 + TTL 回填（analysis.voc.weakness-signals） 必填: `asin` 依赖: `entity.product.product_details`
 - `entity.product.margin` — Calculate margin from Product facts and explicit cost assumptions — Entity prepares required evidence; task result is not cached 必填: `asin`
 - `entity.product.market` — 获取市场聚合视图（使用主力关键词），结果写回 self.market — lazy 按需填充 + TTL 回填（aggregate） 必填: `asin` 依赖: `entity.product.primary_keyword_ref`
-- `entity.product.market_opportunity` — 从 Product 直接获取 Market Opportunity；自动级联 Market 与 Stats — lazy 按需填充 + TTL 回填（entity.market.opportunity） 必填: `asin` 依赖: `entity.product.market_stats`
+- `entity.product.market_opportunity` — 【已停用】Market 机会分的 Product 门面；只返回停用说明，改看市场统计、供需走势或方案前景 — lazy 按需填充 + TTL 回填（entity.market.opportunity） 必填: `asin` 依赖: `entity.product.market_stats`
 - `entity.product.market_profile` — 从 Product 直接获取 Market Profile；自动级联 Market 与 Stats — lazy 按需填充 + TTL 回填（entity.market.profile） 必填: `asin` 依赖: `entity.product.market_stats`
 - `entity.product.market_stats` — 从 Product 直接获取 Market Stats；缺少 market 时自动级联创建 — lazy 按需填充 + TTL 回填（entity.market.stats） 必填: `asin` 依赖: `entity.product.market`
 - `entity.product.material` — Assess the product's material and development difficulty from available Listing facts — lazy 按需填充 + TTL 回填（analysis.material.assess） 必填: `asin` 依赖: `entity.product.product_details`
@@ -96,7 +97,7 @@ Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试
 - `entity.product_draft.listing_allocate` — Allocate supplied candidates using this Product's current Listing — Entity prepares required evidence; task result is not cached 必填: `draft_id`, `missing_keywords`
 - `entity.product_draft.listing_diff` — Compare proposed text with this Product or ProductDraft's saved Listing part — Entity prepares required evidence; task result is not cached 必填: `draft_id`, `new_text`
 - `entity.product_draft.listing_micro_insert` — Insert planned keywords into this Product's current Listing — Entity prepares required evidence; task result is not cached 必填: `draft_id`, `insert_plan`
-- `entity.product_draft.listing_part_rewrite` — Rewrite one existing title or bullet; its text is read from this Product — Entity prepares required evidence; task result is not cached 必填: `draft_id`, `part`, `keywords`
+- `entity.product_draft.listing_part_rewrite` — Rewrite one existing title or bullet; its text is read from this Product — Entity prepares required evidence; task result is not cached 必填: `draft_id`, `part`
 - `entity.product_draft.listing_rewrite` — Rewrite this Product's current title and bullets; return a separate draft — Entity prepares required evidence; task result is not cached 必填: `draft_id`
 - `entity.product_draft.set_facts` — Save explicitly supplied draft facts under a local draft_id — Entity prepares required evidence; task result is not cached 必填: `draft_id`, `facts`
 - `entity.review.items` — 获取评论列表（按 mode/star_filter/max_pages 筛选，含 TTL 缓存） — lazy 按需填充 + TTL 回填（/amazon/reviews） 必填: `asin`
@@ -121,12 +122,12 @@ Skill 计算和分析业务调用 Entity 或 Composite；Data 仅供明确调试
 - `keyword.miner` — 关键词特征挖掘（搜索量/PPC/购买率=购买÷搜索/Top3 ASIN；不含点击率和点击转化率） 必填: `keyword`
 - `keyword.reverse` — 通过 ASIN 反查关键词列表（流量占比/自然占比/PPC） 必填: `asin`
 - `keyword.trends` — 关键词趋势时间序列 必填: `keyword`
-- `market.competitors` — 竞品查询：按关键词或 ASIN 拉竞品列表（支持多 ASIN + 分页）
-- `market.snapshot` — 关键词商品市场快照：返回竞品样本，聚合计算由 Entity/Calc 完成 必填: `keyword`
+- `market.competitors` — 卖家精灵单词标题查询或按 ASIN 补资料。市场竞品用 entity.market.products，付费自然排名须指定 source=search
+- `market.snapshot` — 单个关键词的卖家精灵商品快照（前两页），保留原始样本，不调用付费前台搜索 必填: `keyword`
 - `product.get` — 通过 ASIN 获取商品详情（慢端点，首次调用需等 10-30s）；marketplace 支持 15 个亚马逊站点，默认 US 必填: `asin`
 - `product.nr-page` — 解析 Amazon New Releases 榜单页 必填: `url`
 - `product.refinements` — 获取关键词搜索的筛选维度（仅美国站） 必填: `keyword`
 - `product.reviews` — 获取 ASIN 评论列表。支持 mode (low/mid/high 每星最多 1–2 / 2–5 / 2–6 页、每页 10 条，差评多抓好评少抓；先抓 5 星拿星级分布，没有评论的星级跳过) 或手动 star_filter（all / one_star / two_star / three_star / four_star / five_star）/max_pages；marketplace 支持 15 个亚马逊站点，默认 US 必填: `asin`
 - `product.rufus` — 获取 ASIN 的 Rufus AI 问答（仅美国站） 必填: `asin`
-- `product.search` — Amazon 关键词搜索；marketplace 支持 15 个亚马逊站点，默认 US 必填: `keyword`
+- `product.search` — 付费读取 Amazon 关键词搜索结果，包含广告位。marketplace 支持 15 个亚马逊站点，默认 US 必填: `keyword`
 - `search.web` — 火山通用 web 搜索 必填: `query`

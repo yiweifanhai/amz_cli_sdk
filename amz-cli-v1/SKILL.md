@@ -127,14 +127,15 @@ amz run entity.product.weaknesses --param asin=B0GYFRH1L9   # 自动补 reviews 
 amz run entity.product.reviews    --param asin=B0GYFRH1L9 mode=mid
 amz run entity.product.market_stats --param asin=B0GYFRH1L9
 amz run entity.product.market_profile --param asin=B0GYFRH1L9
-amz run entity.product.market_opportunity --param asin=B0GYFRH1L9
 amz run entity.keyword.trends     --param term="portable blender" marketplace=US category=
 amz run entity.keyword.market_stats --param term="portable blender" marketplace=US category=
 amz run entity.keyword.market_profile --param term="portable blender" marketplace=US category=
-amz run entity.keyword.market_opportunity --param term="portable blender" marketplace=US category=
 ```
 
-Product 与 Keyword 的 profile/opportunity 门面仍用于市场数值画像和机会评分。
+Product 与 Keyword 的 profile 门面用于市场数值画像。`*.market_opportunity` / `entity.market.opportunity`
+（市场机会分）2026-12-06 起停用：原分数只有 4 个取值且依据失真，现在只返回停用说明，不要再调用或引用；
+看机会改用 `entity.market.stats`（品牌集中度按父体月销、价格带销量占比）、`entity.market.supply_trends`、
+`entity.market.solution_outlook`。
 解决方案分类、人群/场景概述使用 `entity.market.summary`；跨商品 COSMO 特征覆盖使用
 `entity.market.cosmo`。它们的输出不同，按问题选择，不用机会分冒充评论缺口或语义分析。
 用户已给关键词时直接传 `term`；只有 ASIN 时通过 `entity.product.primary_keyword_ref` 返回的 Ref，
@@ -168,6 +169,10 @@ amz run entity.product.finance --param asin=B0GYFRH1L9 shipping_method=fast
 # 显式汇率用于固定假设复算；最新汇率可用 data.fx.rate 单独查询
 amz run entity.product.finance --param asin=B0GYFRH1L9 exchange_rate=7.0
 
+# 美国站佣金按官方费用分类表（无封顶，多数类目最低 $0.30），默认按商品类目推断（referral_basis 标来源）；
+# 知道后台费用分类时显式传 fee_category。要资金回报率必须传 purchase_price；excluded_costs 列出未扣的费用
+amz run entity.product.finance --param asin=B0GYFRH1L9 fee_category=pet_supplies purchase_price=4.5
+
 # VOC：优势、弱点和使用洞察（自动级联评论与详情）
 amz run entity.product.voc --param asin=B0GYFRH1L9
 
@@ -191,10 +196,9 @@ amz run entity.product.primary_keywords --param asin=B0GYFRH1L9
 amz run entity.keyword.metrics --param term="portable blender" marketplace=US category=
 amz run entity.keyword.trends --param term="portable blender" marketplace=US category=
 
-# Market 竞品、画像和机会
+# Market 竞品和画像（机会分已停用）
 amz run entity.keyword.products --param term="portable blender" marketplace=US category=
 amz run entity.keyword.market_profile --param term="portable blender" marketplace=US category=
-amz run entity.keyword.market_opportunity --param term="portable blender" marketplace=US category=
 
 # 确定性计算（无需网络）
 amz run entity.product_draft.set_facts --param draft_id=demo 'facts={"title":"a b c"}'

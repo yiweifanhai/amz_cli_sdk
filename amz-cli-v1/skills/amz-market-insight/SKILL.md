@@ -29,11 +29,10 @@ amz run entity.market.summary --param term="<keyword>" --param marketplace=US
 ```
 
 使用分类结果选择同类代表商品，不在宿主中重做相同标题分类。该结果只基于标题，不能代替评论证据。
-需要价格带、品牌集中度等数值依据时，再按需调用：
+需要价格带、品牌集中度等数值依据时，再按需调用（市场机会分已停用，不要调用 `market_opportunity`）：
 
 ```bash
 amz run entity.keyword.market_profile --param term="<keyword>" marketplace=US
-amz run entity.keyword.market_opportunity --param term="<keyword>" marketplace=US
 amz run entity.keyword.products --param term="<keyword>" marketplace=US
 ```
 
@@ -41,7 +40,6 @@ amz run entity.keyword.products --param term="<keyword>" marketplace=US
 
 ```bash
 amz run entity.product.market_profile --param asin=<ASIN> marketplace=US
-amz run entity.product.market_opportunity --param asin=<ASIN> marketplace=US
 amz run entity.product.voc --param asin=<ASIN>
 ```
 

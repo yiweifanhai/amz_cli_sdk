@@ -12,7 +12,7 @@ metadata:
 
 ## 默认假设
 
-- 市场为美国，按北半球季节判断。
+- 按 Market 的站点判断季节和节日：AU、BR 按南半球，其余按北半球。
 - 从决策到可售默认 3 个月。用户给出自己的周期时，以用户输入为准并在结论中说明。
 - 使用执行当天的真实日期，不写死年份。
 
@@ -31,7 +31,7 @@ if result.code != Code.OK:
     raise RuntimeError(result.message)
 ```
 
-current_date 使用执行当天的 YYYY-MM-DD，preparation_months 默认由本 Skill 明确传 3，用户提供周期时传其值（0–24）。Entity 自动准备 Keyword 趋势及可选 Product 详情。趋势获取失败、少于两个有效日期点或商品事实不足时停止，报告缺项，不回退到常识时机判断。
+current_date 使用执行当天的 YYYY-MM-DD，preparation_months 默认由本 Skill 明确传 3，用户提供周期时传其值（0–24）。Entity 自动准备 Keyword 趋势及可选 Product 详情。趋势获取失败、趋势不足 12 个月或 12 个观测点（返回 ERROR_MISSING_FIELDS「证据不足」，不调模型）或商品事实不足时停止，报告缺项，不回退到常识时机判断。
 
 已有外部趋势时，仅通过 schema 定义的 trend_evidence 提供来源、观察日期、市场与日期值点；不伪造来源。日期随年份变化的节日仍需核对当年日期，不能把常识替代真实趋势。
 
